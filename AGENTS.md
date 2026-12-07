@@ -33,7 +33,9 @@ Canonical files:
   `plugin:` block, CUE schema).
 - `charly check run check-plugin-addr-verb` — the live bed: a `disposable: true`
   local deploy that probes a listener it starts and a closed port through
-  `${CHARLY_BIN}`, so the run measures the binary under test.
+  `${CHARLY_BIN}`, so the run measures the binary under test. The listener
+  fixture starts `nc -lk` on `127.0.0.1:39471`, so the host running the bed needs
+  `nc` and that port free.
 - The merge gate is the **org-wide** `charly/pr-validator` (required check
   `validate / validate`, defined in `opencharly/.github`); this repo has **no**
   per-repo candy gate.

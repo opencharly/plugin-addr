@@ -11,3 +11,71 @@
 discover:
     - path: candy
       recursive: true
+
+# ---------------------------------------------------------------------------
+# THE BED for the addr verb.
+#
+# A `kind:local` TEMPLATE installs nothing (`candy: []` is required there) and
+# carries no plan — the checks live on the deploy that composes it.
+#
+# The verb is compiled into the binary under test, so `${CHARLY_BIN}` — the
+# ACTIVE binary, stamped by the check runtime's var resolver — is what probes.
+# A bare `charly` would resolve from PATH and could measure a stale install.
+#
+# `context: [runtime]` is required: a bed's own `run:` step is verify-only, so
+# the listener fixture lives in `check:` steps too. The probe runs in both
+# directions — a listener this bed starts, and a port nothing listens on — so a
+# verb that always answered "reachable" fails the negative arm.
+# ---------------------------------------------------------------------------
+addr-verb-bed-base:
+    local:
+        description: |-
+            Minimal kind:local template for the addr-verb bed: installs nothing and
+            carries no plan; the checks live on the deploy that composes it.
+        candy: []
+
+check-plugin-addr-verb:
+    local:
+        from: addr-verb-bed-base
+        host: local
+        disposable: true
+        lifecycle: test
+        plan:
+            - check: a TCP listener is started for the reachable arm of the probe
+              id: addr-listener-started
+              context: [runtime]
+              timeout: 120s
+              exit_status: 0
+              command:
+                in_container: false
+                command: |
+                    set -eu
+                    rm -f /tmp/plugin-addr-bed.pid
+                    nohup nc -lk 127.0.0.1 39471 >/dev/null 2>&1 &
+                    echo $! > /tmp/plugin-addr-bed.pid
+                    # The listener is up once the connect below succeeds or the retry expires.
+                    echo "listener pid $(cat /tmp/plugin-addr-bed.pid)"
+            - check: the addr verb reports the listener this bed started as reachable
+              id: addr-reaches-the-listener
+              context: [runtime]
+              timeout: 120s
+              addr: {addr: "127.0.0.1:39471", reachable: true}
+            - check: the addr verb reports a port nothing listens on as unreachable
+              id: addr-refuses-a-closed-port
+              context: [runtime]
+              timeout: 120s
+              addr: {addr: "127.0.0.1:1", reachable: false}
+            - check: the listener fixture is stopped
+              id: addr-listener-stopped
+              context: [runtime]
+              timeout: 120s
+              exit_status: 0
+              command:
+                in_container: false
+                command: |
+                    set -eu
+                    if [ -f /tmp/plugin-addr-bed.pid ]; then
+                      kill "$(cat /tmp/plugin-addr-bed.pid)" 2>/dev/null || true
+                      rm -f /tmp/plugin-addr-bed.pid
+                    fi
+                    echo "listener stopped"

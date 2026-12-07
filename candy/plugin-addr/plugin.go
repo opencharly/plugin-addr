@@ -31,7 +31,7 @@ func NewCheckVerb() kit.CheckVerbProvider { return verb{} }
 // it via Describe; cmd/serve serves it out-of-process), so a kit candy has the SAME
 // NewCheckVerb()+NewMeta() shape as every pb-provider plugin (R3).
 func NewMeta() pb.PluginMetaServer {
-	return sdk.NewMeta("2026.176.1800",
+	return sdk.NewMeta(
 		[]sdk.ProvidedCapability{{Class: "verb", Word: "addr", InputDef: "#AddrInput", Primary: "addr"}},
 		schemaFS)
 }

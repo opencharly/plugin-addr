@@ -8,7 +8,7 @@ import (
 	pb "github.com/opencharly/spec/proto"
 )
 
-// TestNewMetaServesTheDerivedVersion pins the contract this plugin now relies on:
+// TestNewMetaServesTheDerivedVersion pins the contract this plugin relies on:
 // NewMeta takes no CalVer, and Describe serves the identity the build injects.
 func TestNewMetaServesTheDerivedVersion(t *testing.T) {
 	old := sdk.PluginVersion

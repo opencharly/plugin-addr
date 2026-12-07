@@ -31,11 +31,14 @@ Canonical files:
 - `go test ./...` in `candy/plugin-addr/` — the plugin's Go tests.
 - `charly box validate` at the repo root — the structural check (the candy +
   `plugin:` block, CUE schema).
+- `charly check run check-plugin-addr-verb` — the live bed: a `disposable: true`
+  local deploy that probes a listener it starts and a closed port through
+  `${CHARLY_BIN}`, so the run measures the binary under test.
 - The merge gate is the **org-wide** `charly/pr-validator` (required check
   `validate / validate`, defined in `opencharly/.github`); this repo has **no**
   per-repo candy gate.
-- There is no live bed: the verb is host-coupled and compiled-in, so its evidence
-  is its `plan:` `check:` step plus the Go tests.
+- There is no out-of-process boundary: the verb is host-coupled and compiled in,
+  so the bed runs the verb inside the binary under test.
 
 ## Modify this repo
 

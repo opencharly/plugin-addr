@@ -64,8 +64,8 @@ func TestAddrVerb(t *testing.T) {
 	defer srv.Close()
 	u := strings.TrimPrefix(srv.URL, "http://")
 
-	res := verb{}.RunVerb(context.Background(), &fakeCC{mode: kit.ModeLive}, &spec.Op{PluginInput: map[string]any{"addr": u}})
-	if res.Status != kit.StatusPass {
+	res := verb{}.RunVerb(context.Background(), &fakeCC{mode: kit.ModeLive}, &spec.Step{Input: map[string]any{"addr": u}})
+	if res.ExitStatus != 0 {
 		t.Errorf("expected reachable, got %+v", res)
 	}
 
@@ -76,8 +76,8 @@ func TestAddrVerb(t *testing.T) {
 	}
 	addr := l.Addr().String()
 	_ = l.Close() // free the port
-	res = verb{}.RunVerb(context.Background(), &fakeCC{mode: kit.ModeLive}, &spec.Op{PluginInput: map[string]any{"addr": addr, "reachable": false}})
-	if res.Status != kit.StatusPass {
+	res = verb{}.RunVerb(context.Background(), &fakeCC{mode: kit.ModeLive}, &spec.Step{Input: map[string]any{"addr": addr, "reachable": false}})
+	if res.ExitStatus != 0 {
 		t.Errorf("expected unreachable-as-expected, got %+v", res)
 	}
 }
@@ -89,15 +89,15 @@ func TestAddrVerb(t *testing.T) {
 func TestAddrVerb_ModeBox(t *testing.T) {
 	t.Run("nc-up + reachable:true", func(t *testing.T) {
 		cc := &fakeCC{mode: kit.ModeBox, exec: &fakeExec{responses: []fakeResponse{{matchPrefix: "nc -z", exit: 0}}}}
-		res := verb{}.RunVerb(context.Background(), cc, &spec.Op{PluginInput: map[string]any{"addr": "127.0.0.1:22", "reachable": true}})
-		if res.Status != kit.StatusPass {
+		res := verb{}.RunVerb(context.Background(), cc, &spec.Step{Input: map[string]any{"addr": "127.0.0.1:22", "reachable": true}})
+		if res.ExitStatus != 0 {
 			t.Errorf("expected pass, got %+v", res)
 		}
 	})
 	t.Run("nc-down + reachable:false", func(t *testing.T) {
 		cc := &fakeCC{mode: kit.ModeBox, exec: &fakeExec{responses: []fakeResponse{{matchPrefix: "nc -z", exit: 1}}}}
-		res := verb{}.RunVerb(context.Background(), cc, &spec.Op{PluginInput: map[string]any{"addr": "127.0.0.1:1", "reachable": false}})
-		if res.Status != kit.StatusPass {
+		res := verb{}.RunVerb(context.Background(), cc, &spec.Step{Input: map[string]any{"addr": "127.0.0.1:1", "reachable": false}})
+		if res.ExitStatus != 0 {
 			t.Errorf("expected pass, got %+v", res)
 		}
 	})
